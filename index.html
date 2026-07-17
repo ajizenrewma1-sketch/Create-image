@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ตัวแปะรูปหน้า+หลัง (ขนาดเท่ากันเป๊ะ) - Premium Mode</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --accent-color: #4f46e5;
+            --accent-hover: #4338ca;
+            --success-color: #10b981;
+            --success-hover: #059669;
+            --error-color: #ef4444;
+            --error-hover: #dc2626;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            background-color: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 1000px;
+            padding: 40px;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        h1 {
+            font-weight: 700;
+            font-size: 2.2rem;
+            color: #0f172a;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .upload-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 35px;
+        }
+
+        @media (max-width: 768px) {
+            .upload-grid { grid-template-columns: 1fr; }
+            .app-container { padding: 25px; }
+        }
+
+        .upload-card {
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+        }
+
+        .upload-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            border-color: #cbd5e1;
+        }
+
+        .card-label {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--accent-color), #3b82f6);
+            color: white;
+            padding: 6px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-sm);
+            white-space: nowrap;
+        }
+
+        .preview-area {
+            width: 100%;
+            height: 280px;
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            background-color: #f8fafc;
+            margin-top: 15px;
+        }
+
+        .preview-area:hover {
+            border-color: var(--accent-color);
+            background-color: #eef2ff;
+        }
+
+        .preview-area img {
+            width: 100%;
+            height: 100%;
+            object-fit: fill; 
+            display: none;
+        }
+
+        .empty-state {
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .empty-state svg { 
+            width: 50px; 
+            height: 50px; 
+            color: #94a3b8;
+            transition: color 0.3s;
+        }
+
+        .preview-area:hover .empty-state svg {
+            color: var(--accent-color);
+        }
+
+        .file-info {
+            margin-top: 15px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            height: 20px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: 500;
+        }
+
+        input[type="file"] { display: none; }
+
+        .action-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background-color: #f8fafc;
+            padding: 25px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .ratio-section {
+            flex: 1;
+            min-width: 250px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .folder-section {
+            flex: 2;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .section-label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .ratio-dropdown {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background-color: #ffffff;
+            font-family: 'Sarabun', sans-serif;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            cursor: pointer;
+            outline: none;
+            transition: all 0.2s ease;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);
+        }
+
+        .ratio-dropdown:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .folder-display-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .folder-info {
+            flex: 1;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            padding: 10px 16px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);
+        }
+
+        .folder-info svg {
+            flex-shrink: 0;
+            color: #f59e0b;
+        }
+
+        .folder-name-text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-outline {
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--accent-color);
+            background: transparent;
+            color: var(--accent-color);
+            font-family: 'Sarabun', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-outline:hover {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        hr {
+            border: 0; 
+            border-top: 1px solid var(--border-color); 
+            width: 100%; 
+            margin: 5px 0;
+        }
+
+        .action-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .status-text {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-family: 'Sarabun', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-reset { 
+            background-color: #ffffff; 
+            color: var(--error-color);
+            border: 1px solid #fecaca;
+        }
+        
+        .btn-reset:hover { 
+            background-color: #fef2f2; 
+            border-color: var(--error-color);
+        }
+
+        .btn-save { 
+            background: linear-gradient(135deg, var(--success-color), #059669); 
+            color: #ffffff; 
+            min-width: 180px;
+        }
+        
+        .btn-save:hover:not(:disabled) { 
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            background: linear-gradient(135deg, #059669, #047857); 
+        }
+        
+        .btn-save:disabled { 
+            background: #e2e8f0; 
+            color: #94a3b8; 
+            cursor: not-allowed; 
+            box-shadow: none;
+        }
+
+        @media (max-width: 600px) {
+            .action-row, .controls-row { flex-direction: column; }
+            .btn-group { width: 100%; }
+            .btn-group button { flex: 1; }
+            .status-text { justify-content: center; text-align: center; width: 100%; }
+            .folder-display-group { flex-direction: column; align-items: stretch; }
+        }
+
+        canvas { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <h1>ตัวแปะรูปหน้า+หลัง</h1>
+            <p class="subtitle">รวม 2 ภาพเป็น 1 ภาพ (บังคับยืดขนาดเท่ากัน)</p>
+        </header>
+
+        <div class="upload-grid">
+            <div class="upload-card">
+                <span class="card-label">รูปที่ 1 (กล้องหน้า)</span>
+                <input type="file" id="upload1" accept="image/*">
+                <div class="preview-area" onclick="document.getElementById('upload1').click()">
+                    <img id="preview1" alt="Preview 1">
+                    <div class="empty-state" id="state1">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span>คลิกเพื่อเลือกรูปภาพ</span>
+                    </div>
+                </div>
+                <div class="file-info" id="info1"></div>
+            </div>
+
+            <div class="upload-card">
+                <span class="card-label">รูปที่ 2 (กล้องหลัง)</span>
+                <input type="file" id="upload2" accept="image/*">
+                <div class="preview-area" onclick="document.getElementById('upload2').click()">
+                    <img id="preview2" alt="Preview 2">
+                    <div class="empty-state" id="state2">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span>คลิกเพื่อเลือกรูปภาพ</span>
+                    </div>
+                </div>
+                <div class="file-info" id="info2"></div>
+            </div>
+        </div>
+
+        <div class="action-bar">
+            <div class="controls-row">
+                <div class="ratio-section">
+                    <div class="section-label">รูปแบบผลลัพธ์:</div>
+                    <select id="ratioSelect" class="ratio-dropdown">
+                        <option value="square" selected>สี่เหลี่ยมกว้าง (3:2)</option>
+                        <option value="rect">สี่เหลี่ยมผืนผ้า</option>
+                    </select>
+                </div>
+                
+                <div class="folder-section">
+                    <div class="section-label">ตำแหน่งบันทึกไฟล์ (อัตโนมัติ):</div>
+                    <div class="folder-display-group">
+                        <div class="folder-info" title="หากไม่เลือก ระบบจะถามตอนกดบันทึกครั้งแรก">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M2.25 6A3.75 3.75 0 016 2.25h5.832a3.75 3.75 0 012.652 1.098l.607.607a2.25 2.25 0 001.59.659h3.569A3.75 3.75 0 0124 8.364v10.386A3.75 3.75 0 0120.25 22.5H3.75A3.75 3.75 0 010 18.75V6z" />
+                            </svg>
+                            <span id="folderNameText" class="folder-name-text">ยังไม่ได้ตั้งค่าโฟลเดอร์เริ่มต้น</span>
+                        </div>
+                        <button onclick="selectOutputDirectory()" class="btn-outline">
+                            ตั้งค่าโฟลเดอร์
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <hr>
+
+            <div class="action-row">
+                <div class="status-text" id="statusMessage">
+                    <span>รอเลือกไฟล์ภาพทั้งสอง...</span>
+                </div>
+                <div class="btn-group">
+                    <button class="btn-reset" onclick="clearImages()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        ลบรูปล้างค่า
+                    </button>
+                    <button id="saveBtn" class="btn-save" onclick="combineAndSave()" disabled>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                        </svg>
+                        รวมและบันทึกภาพ
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <canvas id="processCanvas"></canvas>
+    </div>
+
+    <script>
+        const upload1 = document.getElementById('upload1');
+        const upload2 = document.getElementById('upload2');
+        const preview1 = document.getElementById('preview1');
+        const preview2 = document.getElementById('preview2');
+        const state1 = document.getElementById('state1');
+        const state2 = document.getElementById('state2');
+        const info1 = document.getElementById('info1');
+        const info2 = document.getElementById('info2');
+        const saveBtn = document.getElementById('saveBtn');
+        const statusMsg = document.getElementById('statusMessage');
+        const ratioSelect = document.getElementById('ratioSelect');
+        const folderNameText = document.getElementById('folderNameText');
+        const canvas = document.getElementById('processCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let imgObj1 = new Image();
+        let imgObj2 = new Image();
+        let ready1 = false;
+        let ready2 = false;
+        
+        // ตัวแปรสำหรับเก็บ Handle ของโฟลเดอร์ที่ผู้ใช้เลือก
+        let outputDirectoryHandle = null;
+
+        upload1.addEventListener('change', (e) => handleFile(e, preview1, state1, info1, imgObj1, 1));
+        upload2.addEventListener('change', (e) => handleFile(e, preview2, state2, info2, imgObj2, 2));
+
+        function handleFile(e, preview, state, info, imgObj, order) {
+            const file = e.target.files[0];
+            if (file) {
+                state.style.display = 'none';
+                info.textContent = `${file.name}`;
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    preview.src = evt.target.result;
+                    preview.style.display = 'block';
+                    imgObj.onload = function() {
+                        if(order === 1) ready1 = true;
+                        if(order === 2) ready2 = true;
+                        
+                        info.textContent = `${file.name} (${imgObj.naturalWidth}x${imgObj.naturalHeight})`;
+                        checkReady();
+                    }
+                    imgObj.src = evt.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function checkReady() {
+            if(ready1 && ready2) {
+                saveBtn.disabled = false;
+                statusMsg.innerHTML = `<span style="color: var(--success-color); font-weight: 600;">● พร้อมประมวลผลและบันทึกภาพ</span>`;
+            } else {
+                saveBtn.disabled = true;
+                statusMsg.textContent = `รอภาพที่ ${!ready1 ? '1' : '2'}...`;
+            }
+        }
+
+        function clearImages() {
+            upload1.value = '';
+            upload2.value = '';
+            preview1.src = '';
+            preview1.style.display = 'none';
+            preview2.src = '';
+            preview2.style.display = 'none';
+            state1.style.display = 'flex';
+            state2.style.display = 'flex';
+            info1.textContent = '';
+            info2.textContent = '';
+            imgObj1 = new Image();
+            imgObj2 = new Image();
+            ready1 = false;
+            ready2 = false;
+            saveBtn.disabled = true;
+            statusMsg.innerHTML = `<span>รอเลือกไฟล์ภาพทั้งสอง...</span>`;
+        }
+
+        function getFormattedFilename(mode) {
+            const now = new Date();
+            const suffix = mode === 'square' ? '_WideMedium' : '_RectFull';
+            return `รูปหน้าหลัง_${now.getFullYear()}${(now.getMonth()+1).toString().padStart(2,'0')}${now.getDate()}_${now.getHours()}${now.getMinutes()}${now.getSeconds()}${suffix}.png`;
+        }
+
+        // ฟังก์ชันสำหรับเลือกโฟลเดอร์ล่วงหน้า
+        async function selectOutputDirectory() {
+            try {
+                if (!window.showDirectoryPicker) {
+                    alert("เบราว์เซอร์ของคุณไม่รองรับการตั้งค่าโฟลเดอร์ล่วงหน้า (รองรับใน Chrome, Edge, Opera)\nระบบจะใช้การดาวน์โหลดแบบปกติแทน");
+                    return;
+                }
+                outputDirectoryHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+                folderNameText.textContent = `บันทึกไปที่: ${outputDirectoryHandle.name}`;
+                folderNameText.style.color = 'var(--success-color)';
+                folderNameText.style.fontWeight = '600';
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    console.error("Error selecting directory:", err);
+                }
+            }
+        }
+
+        // ฟังก์ชันตรวจสอบสิทธิ์การเขียนลงโฟลเดอร์
+        async function verifyPermission(fileHandle, readWrite) {
+            const options = {};
+            if (readWrite) {
+                options.mode = 'readwrite';
+            }
+            if ((await fileHandle.queryPermission(options)) === 'granted') {
+                return true;
+            }
+            if ((await fileHandle.requestPermission(options)) === 'granted') {
+                return true;
+            }
+            return false;
+        }
+
+        async function combineAndSave() {
+            statusMsg.innerHTML = `<span style="color: var(--accent-color)">กำลังประมวลผล...</span>`;
+            
+            const selectedRatioMode = ratioSelect.value;
+            const baseHeight = imgObj1.naturalHeight;
+            let finalWidth, finalHeight, splitWidth;
+
+            // --- คงการทำงานเดิม (การคำนวณสัดส่วน) ---
+            if (selectedRatioMode === 'rect') {
+                splitWidth = imgObj1.naturalWidth;
+                finalHeight = baseHeight;
+                finalWidth = splitWidth * 2;
+            } else {
+                finalHeight = baseHeight;
+                finalWidth = Math.round(baseHeight * 1.5); 
+                splitWidth = finalWidth / 2;
+            }
+
+            canvas.width = finalWidth;
+            canvas.height = finalHeight;
+
+            ctx.drawImage(imgObj1, 0, 0, splitWidth, finalHeight);
+            ctx.drawImage(imgObj2, splitWidth, 0, splitWidth, finalHeight);
+
+            // --- ส่วนบันทึกไฟล์ที่ปรับปรุงใหม่ ---
+            canvas.toBlob(async (blob) => {
+                if (!blob) {
+                    statusMsg.innerHTML = `<span style="color: var(--error-color)">เกิดข้อผิดพลาดในการสร้างภาพ</span>`;
+                    return;
+                }
+
+                const filename = getFormattedFilename(selectedRatioMode);
+
+                try {
+                    // หากรองรับ File System Access API
+                    if (window.showDirectoryPicker) {
+                        
+                        // ถ้ายังไม่ได้เลือกโฟลเดอร์ ให้ถามขึ้นมาเลย
+                        if (!outputDirectoryHandle) {
+                            outputDirectoryHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+                            folderNameText.textContent = `บันทึกไปที่: ${outputDirectoryHandle.name}`;
+                            folderNameText.style.color = 'var(--success-color)';
+                            folderNameText.style.fontWeight = '600';
+                        }
+
+                        // ตรวจสอบสิทธิ์การเขียน
+                        const hasPermission = await verifyPermission(outputDirectoryHandle, true);
+                        if (!hasPermission) {
+                            throw new Error("ไม่ได้รับสิทธิ์ในการเขียนไฟล์ลงโฟลเดอร์");
+                        }
+
+                        // สร้างไฟล์และเขียนข้อมูลลงไปในโฟลเดอร์ที่เลือกไว้โดยตรง
+                        const fileHandle = await outputDirectoryHandle.getFileHandle(filename, { create: true });
+                        const writable = await fileHandle.createWritable();
+                        await writable.write(blob);
+                        await writable.close();
+                        
+                        statusMsg.innerHTML = `<span style="color: var(--success-color); font-weight: 600;">บันทึก ${filename} เรียบร้อย!</span>`;
+                    } else {
+                        // Fallback สำหรับเบราว์เซอร์ที่ไม่รองรับ (เช่น Firefox, Safari)
+                        throw new Error("File System Access API not supported");
+                    }
+                } catch (err) {
+                    // จัดการกรณีผู้ใช้กดยกเลิก หรือเบราว์เซอร์ไม่รองรับ
+                    if (err.name === 'AbortError') {
+                        statusMsg.innerHTML = `<span style="color: var(--text-muted)">ยกเลิกการบันทึก</span>`;
+                        return;
+                    }
+                    
+                    // Fallback กลับไปใช้การดาวน์โหลดแบบดั้งเดิม (<a> tag) - คงการทำงานเดิม
+                    const link = document.createElement('a');
+                    link.download = filename;
+                    link.href = URL.createObjectURL(blob);
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(link.href);
+                    statusMsg.innerHTML = `<span style="color: var(--success-color); font-weight: 600;">ดาวน์โหลดสำเร็จ (แบบปกติ)</span>`;
+                }
+            }, 'image/png');
+        }
+    </script>
+</body>
+</html>
